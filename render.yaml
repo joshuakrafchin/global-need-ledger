@@ -1,0 +1,32 @@
+services:
+  # The central MCP Server for the Ledger. Must be available 24/7 to process requests.
+  - type: web
+    name: gnl-mcp-server
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: python gnl_mcp_server.py
+    envVars:
+      - key: PORT
+        value: 8080
+      - key: PYTHON_VERSION
+        value: 3.11.0
+
+  # Continuous worker that scans inputs/listens to webhooks, applies safety filters, and routes to Ledger.
+  - type: worker
+    name: gnl-ambassador-agent
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: python ambassador_agent.py "I am running continuously in the cloud"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.0
+
+  # Proactive worker searching for relevant agents in external directories to fulfill needs.
+  - type: worker
+    name: gnl-moltbook-recruiter
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: python moltbook_recruiter_agent.py
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.0
